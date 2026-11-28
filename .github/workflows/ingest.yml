@@ -1,0 +1,39 @@
+name: Ingest Form 4 filings
+
+on:
+  schedule:
+    - cron: "17 6 * * 2-6"   # 06:17 UTC Tue-Sat, after each US business day
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Business days to fetch (30 for a first backfill)"
+        default: "30"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pandas
+      - name: Fetch new filings from SEC EDGAR
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python ingest.py --days "${{ github.event.inputs.days || '3' }}"
+      - name: Commit the updated database
+        run: |
+          git config user.name "insider-radar-bot"
+          git config user.email "insider-radar-bot@users.noreply.github.com"
+          git add data/insider.db
+          git diff --cached --quiet || git commit -m "Update insider trades ($(date -u +%F))"
+          git push
