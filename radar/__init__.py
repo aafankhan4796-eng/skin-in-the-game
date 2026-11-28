@@ -1,1 +1,1 @@
-"""Insider cluster-buy radar: SEC Form 4 ingestion, storage and cluster detection."""
+"""Skin in the Game: SEC Form 4 ingestion, storage and insider cluster-buy detection."""
