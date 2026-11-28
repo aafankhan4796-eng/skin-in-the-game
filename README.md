@@ -1,4 +1,6 @@
-# Insider Radar 📡
+# Skin in the Game 🎯
+
+**When insiders bet their own money.** Live app: https://aafan-skin-in-the-game.streamlit.app
 
 Spots **cluster buys**: several company insiders (officers and directors) buying their own company's stock on the open market within a few weeks. All data comes straight from SEC Form 4 filings.
 
@@ -25,7 +27,7 @@ Rules that keep the signal clean:
 - Each filing is fetched **once**. Runs are incremental, and the index's duplicate listings (one per filer) are removed by accession number.
 - Requests stay under SEC's 10-per-second limit, with retries on 429/503.
 
-**Score** = 10 per insider (max 6) + 5 × log₁₀(dollars bought) + 15 if C-suite is buying + 10 if the median buyer grew their stake by 10% or more.
+**Score** (🔥 Strong 90+, Notable 70–89, Watch below 70) = 10 per insider (max 6) + 5 × log₁₀(dollars bought) + 15 if C-suite is buying + 10 if the median buyer grew their stake by 10% or more.
 
 ## Run it
 
