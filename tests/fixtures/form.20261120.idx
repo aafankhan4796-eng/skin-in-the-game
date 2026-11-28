@@ -1,0 +1,12 @@
+Description:           Daily Index of EDGAR Dissemination Feed by Form Type
+Last Data Received:    November 20, 2026
+Comments:              webmaster@sec.gov
+Anonymous FTP:         ftp://ftp.sec.gov/edgar/
+
+Form Type   Company Name                                                  CIK         Date Filed  File Name
+---------------------------------------------------------------------------------------------------------------------------------------------
+10-Q        SOME OTHER CO                                                 999999      20261120    edgar/data/999999/0000999999-26-000001.txt
+4           DOE JANE                                                      1111111     20261120    edgar/data/1111111/0001111111-26-000123.txt
+4           EXAMPLE CORP                                                  12345       20261120    edgar/data/12345/0001111111-26-000123.txt
+4/A         EXAMPLE CORP                                                  12345       20261120    edgar/data/12345/0001111111-26-000124.txt
+4           ANOTHER INC                                                   67890       20261120    edgar/data/67890/0000067890-26-000777.txt
