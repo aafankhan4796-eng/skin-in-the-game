@@ -27,7 +27,7 @@ Rules that keep the signal clean:
 - Each filing is fetched **once**. Runs are incremental, and the index's duplicate listings (one per filer) are removed by accession number.
 - Requests stay under SEC's 10-per-second limit, with retries on 429/503.
 
-**Score** (🔥 Strong 90+, Notable 70–89, Watch below 70) = 10 per insider (max 6) + 5 × log₁₀(dollars bought) + 15 if C-suite is buying + 10 if the median buyer grew their stake by 10% or more.
+**Score** (🔥 Strong 100+, Notable 85–99, Watch below 85) = 10 per insider (max 6) + 5 × log₁₀(dollars bought) + 15 if C-suite is buying + 10 if the median buyer grew their stake by 10% or more.
 
 ## Run it
 
@@ -46,7 +46,7 @@ To get daily updates on GitHub, add `SEC_USER_AGENT` as a repository secret, the
 pytest -q
 ```
 
-25 offline tests cover Form 4 parsing (codes, missing prices, joint filings, roles), the daily-index parser, raw-XML URL building, SQLite storage, cluster detection (windows, fund and joint-filing handling, value filters), scoring, an end-to-end ingest run with a fake SEC, and skipping holiday indexes that SEC answers with 403.
+26 offline tests cover Form 4 parsing (codes, missing prices, joint filings, roles), the daily-index parser, raw-XML URL building, SQLite storage, cluster detection (windows, fund and joint-filing handling, value filters), scoring, an end-to-end ingest run with a fake SEC, and skipping holiday indexes that SEC answers with 403, and ignoring typo dates and impossible values found in real filings.
 
 ## Project layout
 

@@ -88,9 +88,9 @@ def esc(s) -> str:
 
 
 def tier(score: float) -> tuple[str, str]:
-    if score >= 90:
+    if score >= 100:
         return "sg-s1", "🔥 STRONG"
-    if score >= 70:
+    if score >= 85:
         return "sg-s2", "NOTABLE"
     return "sg-s3", "WATCH"
 
@@ -253,7 +253,7 @@ are only 10% owners are left out by default.
 - +15 if a CEO, CFO, COO, president or chair is buying
 - +10 if the typical buyer grew their stake by 10% or more
 
-🔥 **Strong** = 90+ · **Notable** = 70–89 · **Watch** = below 70
+🔥 **Strong** = 100+ · **Notable** = 85–99 · **Watch** = below 85
 
 **Pipeline.** Every weekday morning a GitHub Action reads SEC's daily index, downloads each new Form 4, parses the
 XML and stores the trades in SQLite. This app reads that database.
