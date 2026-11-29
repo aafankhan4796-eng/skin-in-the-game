@@ -194,3 +194,24 @@ def test_ingest_end_to_end(monkeypatch, tmp_path):
     assert s1["new_filings"] == 2 and s1["trades_kept"] == 1 and s1["errors"] == 0
     s2 = ingest.run(days=2, db_path=str(path), end=dt.date(2026, 11, 20))
     assert s2["new_filings"] == 0 and s2["already_had"] == 2  # incremental: nothing fetched twice
+
+
+def test_holiday_index_403_is_skipped(monkeypatch, tmp_path):
+    """SEC returns 403 (not 404) for a day with no index, e.g. US holidays. The run must carry on."""
+    import ingest
+    import requests
+
+    def fake_get(self, url, retries=3):
+        if url.endswith("form.20261111.idx"):
+            r = requests.Response(); r.status_code = 403
+            raise requests.HTTPError("403 Forbidden", response=r)
+        if url.endswith("form.20261112.idx"):
+            return FakeResp(read("form.20261120.idx"))
+        if url.endswith("0001111111-26-000123.txt"):
+            return FakeResp(read("submission.txt"))
+        return FakeResp("no xml here")
+
+    monkeypatch.setenv("SEC_USER_AGENT", "Jane Doe jane@example.com")
+    monkeypatch.setattr(edgar.Client, "get", fake_get)
+    s = ingest.run(days=2, db_path=str(tmp_path / "t.db"), end=dt.date(2026, 11, 12))
+    assert s["new_filings"] == 2 and s["trades_kept"] == 1
