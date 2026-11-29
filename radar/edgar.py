@@ -81,7 +81,13 @@ def business_days(end: dt.date, n: int) -> list[dt.date]:
 
 
 def daily_filings(client: Client, day: dt.date) -> list[dict]:
-    r = client.get(index_url(day))
+    """Form 4s filed on `day`. Holidays have no index, and SEC answers a missing file with 403, not 404."""
+    try:
+        r = client.get(index_url(day))
+    except requests.HTTPError as e:
+        if e.response is not None and e.response.status_code in (403, 404):
+            return []
+        raise
     return parse_daily_index(r.text) if r is not None else []
 
 
