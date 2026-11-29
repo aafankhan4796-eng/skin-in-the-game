@@ -31,9 +31,12 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python ingest.py --days "${{ github.event.inputs.days || '3' }}"
       - name: Commit the updated database
+        if: always()   # keep whatever was collected, even if the fetch step hit an error
         run: |
           git config user.name "insider-radar-bot"
           git config user.email "insider-radar-bot@users.noreply.github.com"
+          [ -f data/insider.db ] || exit 0
           git add data/insider.db
           git diff --cached --quiet || git commit -m "Update insider trades ($(date -u +%F))"
+          git pull --rebase --autostash || true
           git push
