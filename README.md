@@ -46,7 +46,7 @@ To get daily updates on GitHub, add `SEC_USER_AGENT` as a repository secret, the
 pytest -q
 ```
 
-24 offline tests cover Form 4 parsing (codes, missing prices, joint filings, roles), the daily-index parser, raw-XML URL building, SQLite storage, cluster detection (windows, fund and joint-filing handling, value filters), scoring, and an end-to-end ingest run with a fake SEC.
+25 offline tests cover Form 4 parsing (codes, missing prices, joint filings, roles), the daily-index parser, raw-XML URL building, SQLite storage, cluster detection (windows, fund and joint-filing handling, value filters), scoring, an end-to-end ingest run with a fake SEC, and skipping holiday indexes that SEC answers with 403.
 
 ## Project layout
 

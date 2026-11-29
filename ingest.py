@@ -20,7 +20,12 @@ def run(days: int, db_path: str, end: dt.date, max_filings: int = 0) -> dict:
     done = new = kept = errors = 0
     t0 = time.time()
     for day in edgar.business_days(end, days):
-        filings = edgar.daily_filings(client, day)
+        try:
+            filings = edgar.daily_filings(client, day)
+        except Exception as e:  # a bad day is skipped, not fatal; it is retried on the next run
+            errors += 1
+            print(f"{day}: index unavailable ({type(e).__name__}: {e}), skipped", flush=True)
+            continue
         print(f"{day}: {len(filings)} Form 4 filings", flush=True)
         for f in filings:
             if db.seen(con, f["accession"]):
