@@ -215,3 +215,17 @@ def test_holiday_index_403_is_skipped(monkeypatch, tmp_path):
     monkeypatch.setattr(edgar.Client, "get", fake_get)
     s = ingest.run(days=2, db_path=str(tmp_path / "t.db"), end=dt.date(2026, 11, 12))
     assert s["new_filings"] == 2 and s["trades_kept"] == 1
+
+
+def test_typo_dates_and_values_are_ignored():
+    """Real Form 4s contain typos: a trade dated next month or 20 years ago, or a $100bn 'purchase'."""
+    df = pd.DataFrame([trade("a"), trade("b"), trade("c"),
+                       trade("future", date="2026-12-24", cik="9"),   # would drag the window into December
+                       trade("old", date="2006-11-18"),
+                       trade("typo", value=103_885_700_000)])
+    df["filed"] = "2026-11-20"
+    df.loc[df["owner_cik"] == "future", "filed"] = "2026-11-25"
+    res = clusters.find_clusters(df, min_insiders=3, min_value=0)  # no as_of: must not anchor on the bad date
+    assert len(res) == 1 and res.iloc[0]["insiders"] == 3 and res.iloc[0]["total_value"] == 300_000
+    clean = clusters.clean_trades(df, pd.Timestamp("2026-11-28"))
+    assert set(clean["owner_cik"]) == {"a", "b", "c"}
