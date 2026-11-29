@@ -11,6 +11,8 @@ import pandas as pd
 
 from .form4 import is_csuite
 
+MAX_TRADE_VALUE = 1e9  # larger single trades in Form 4s are almost always typos (wrong price or share count)
+
 
 def _buyer_ids(df: pd.DataFrame) -> pd.Series:
     """Joint filings (e.g. a fund and its general partner) are one buyer, not several."""
@@ -26,6 +28,20 @@ def score(insiders: int, value: float, csuite: bool, median_increase: Optional[f
     return round(s, 1)
 
 
+def clean_trades(df: pd.DataFrame, today: Optional[pd.Timestamp] = None) -> pd.DataFrame:
+    """Drop rows that real filings get wrong: trade dates in the future or long before the filing, and absurd values."""
+    df = df.copy()
+    df["trade_date"] = pd.to_datetime(df["trade_date"], errors="coerce")
+    today = today or pd.Timestamp.today().normalize()
+    ok = df["trade_date"].notna() & (df["trade_date"] <= today) & (df["value"] <= MAX_TRADE_VALUE)
+    if "filed" in df:
+        filed = pd.to_datetime(df["filed"], errors="coerce")
+        # a trade is reported within days of happening; allow late filers, reject obvious year typos
+        ok &= filed.isna() | ((df["trade_date"] <= filed + pd.Timedelta(days=1)) &
+                              (df["trade_date"] >= filed - pd.Timedelta(days=365)))
+    return df[ok]
+
+
 def find_clusters(trades: pd.DataFrame, as_of: Optional[str] = None, window_days: int = 14,
                   min_insiders: int = 3, min_value: float = 100_000, exclude_funds: bool = True) -> pd.DataFrame:
     cols = ["ticker", "company", "insiders", "total_value", "csuite", "median_increase", "first_buy",
@@ -33,9 +49,9 @@ def find_clusters(trades: pd.DataFrame, as_of: Optional[str] = None, window_days
     df = trades[trades["code"] == "P"].copy()
     if exclude_funds:  # holders that are only "10% owner" are usually funds, not people inside the company
         df = df[df["role"] != "10% owner"]
+    df = clean_trades(df, pd.Timestamp(as_of) if as_of else None)
     if df.empty:
         return pd.DataFrame(columns=cols)
-    df["trade_date"] = pd.to_datetime(df["trade_date"], errors="coerce")
     end = pd.Timestamp(as_of) if as_of else df["trade_date"].max()
     df = df[(df["trade_date"] > end - pd.Timedelta(days=window_days)) & (df["trade_date"] <= end)]
     if df.empty:
